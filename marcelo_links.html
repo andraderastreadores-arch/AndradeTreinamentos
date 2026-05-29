@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marcelo Andrade — Rastreamento & Telemetria</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0c0f;
+    --surface: #12151a;
+    --surface2: #1a1f27;
+    --border: rgba(255,255,255,0.07);
+    --accent: #00c37a;
+    --accent2: #0077ff;
+    --text: #f0f2f5;
+    --muted: rgba(240,242,245,0.45);
+    --tag-bg: rgba(0,195,122,0.1);
+    --tag-color: #00c37a;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 48px 20px 80px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -200px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(ellipse, rgba(0,195,122,0.08) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 480px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .profile {
+    text-align: center;
+    margin-bottom: 36px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 2px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--accent);
+    margin: 0 auto 16px;
+    letter-spacing: -1px;
+  }
+
+  .profile h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .profile .handle {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .profile .tagline {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 320px;
+    margin: 0 auto;
+  }
+
+  .tags {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+
+  .tag {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 99px;
+    background: var(--tag-bg);
+    color: var(--tag-color);
+    border: 1px solid rgba(0,195,122,0.2);
+    letter-spacing: 0.02em;
+  }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 28px 0 10px;
+    padding-left: 4px;
+  }
+
+  .link-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 14px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    text-decoration: none;
+    color: var(--text);
+    margin-bottom: 10px;
+    transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    animation: fadeUp 0.6s ease both;
+    cursor: pointer;
+  }
+
+  .link-btn:hover {
+    background: var(--surface2);
+    border-color: rgba(255,255,255,0.15);
+    transform: translateY(-1px);
+  }
+
+  .link-btn:active {
+    transform: scale(0.98);
+  }
+
+  .link-btn.featured {
+    border-color: rgba(0,195,122,0.3);
+    background: rgba(0,195,122,0.05);
+  }
+
+  .link-btn.featured:hover {
+    background: rgba(0,195,122,0.09);
+    border-color: rgba(0,195,122,0.5);
+  }
+
+  .btn-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 18px;
+  }
+
+  .btn-icon.green { background: rgba(0,195,122,0.15); }
+  .btn-icon.blue  { background: rgba(0,119,255,0.15); }
+  .btn-icon.red   { background: rgba(255,60,60,0.12); }
+  .btn-icon.wa    { background: rgba(37,211,102,0.15); }
+
+  .btn-text { flex: 1; }
+  .btn-title { font-size: 14px; font-weight: 500; color: var(--text); line-height: 1.2; }
+  .btn-sub   { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .arrow {
+    font-size: 16px;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  .badge-live {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 99px;
+    background: rgba(0,195,122,0.18);
+    color: var(--accent);
+    border: 1px solid rgba(0,195,122,0.3);
+    letter-spacing: 0.05em;
+    flex-shrink: 0;
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 8px 0 20px;
+  }
+
+  .footer {
+    text-align: center;
+    margin-top: 40px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.2);
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .partners {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 20px;
+    animation: fadeUp 0.7s ease both;
+  }
+
+  .partner-tag {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 99px;
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .link-btn:nth-child(1) { animation-delay: 0.05s; }
+  .link-btn:nth-child(2) { animation-delay: 0.10s; }
+  .link-btn:nth-child(3) { animation-delay: 0.15s; }
+  .link-btn:nth-child(4) { animation-delay: 0.20s; }
+  .link-btn:nth-child(5) { animation-delay: 0.25s; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="profile">
+    <div class="avatar">MA</div>
+    <h1>Marcelo Andrade</h1>
+    <p class="handle">@andradetreinamentosetelemetria</p>
+    <p class="tagline">Instalador e consultor em rastreamento e telemetria veicular — câmera, ADAS, DMS e rede CAN na prática</p>
+    <div class="tags">
+      <span class="tag">Rastreamento</span>
+      <span class="tag">Telemetria</span>
+      <span class="tag">ADAS · DMS · CAN</span>
+      <span class="tag">Vídeo</span>
+    </div>
+  </div>
+
+  <p class="section-label">Próximo evento</p>
+
+  <a class="link-btn featured" href="https://www.sympla.com.br/evento/trackhub-2026---goiAnia/3427160" target="_blank">
+    <div class="btn-icon green">🗓</div>
+    <div class="btn-text">
+      <p class="btn-title">Track Hub Goiânia 2026</p>
+      <p class="btn-sub">16 de julho · Inscrições abertas</p>
+    </div>
+    <span class="badge-live">Em breve</span>
+  </a>
+
+  <p class="section-label">Contato</p>
+
+  <a class="link-btn" href="https://wa.me/5511985381935?text=Ol%C3%A1%20Marcelo%2C%20vim%20pelo%20seu%20Instagram!" target="_blank">
+    <div class="btn-icon wa">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z" fill="#25D366"/>
+        <path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.975-1.418A9.956 9.956 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18a7.946 7.946 0 01-4.076-1.123l-.292-.173-3.03.863.872-3.054-.19-.314A7.954 7.954 0 014 12c0-4.411 3.589-8 8-8s8 3.589 8 8-3.589 8-8 8z" fill="#25D366"/>
+      </svg>
+    </div>
+    <div class="btn-text">
+      <p class="btn-title">WhatsApp</p>
+      <p class="btn-sub">Fale direto comigo</p>
+    </div>
+    <span class="arrow">›</span>
+  </a>
+
+  <p class="section-label">Conteúdo</p>
+
+  <a class="link-btn" href="https://youtube.com/@andraderastreadoresetreina8014" target="_blank">
+    <div class="btn-icon red">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" fill="#FF0000"/>
+      </svg>
+    </div>
+    <div class="btn-text">
+      <p class="btn-title">YouTube</p>
+      <p class="btn-sub">Andrade Rastreadores e Treinamentos</p>
+    </div>
+    <span class="arrow">›</span>
+  </a>
+
+  <a class="link-btn" href="https://www.instagram.com/andradetreinamentosetelemetria" target="_blank">
+    <div class="btn-icon blue">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z" fill="#E1306C"/>
+      </svg>
+    </div>
+    <div class="btn-text">
+      <p class="btn-title">Instagram</p>
+      <p class="btn-sub">@andradetreinamentosetelemetria</p>
+    </div>
+    <span class="arrow">›</span>
+  </a>
+
+  <div class="divider"></div>
+
+  <p style="font-size:11px;color:var(--muted);text-align:center;margin-bottom:10px;">Parceiros</p>
+  <div class="partners">
+    <span class="partner-tag">Hikvision</span>
+    <span class="partner-tag">System.sat</span>
+    <span class="partner-tag">SGBras</span>
+    <span class="partner-tag">Linksfield</span>
+    <span class="partner-tag">Entrack</span>
+    <span class="partner-tag">Sighir</span>
+  </div>
+
+  <p class="footer">Rastreamento & Telemetria Veicular · Brasil</p>
+
+</div>
+</body>
+</html>
